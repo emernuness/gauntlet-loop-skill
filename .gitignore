@@ -1,0 +1,12 @@
+.DS_Store
+*.log
+node_modules/
+__pycache__/
+
+# local agent state, never published
+.claude/
+.cursor/
+.codex/
+CLAUDE.md
+AGENTS.md
+.memory-bank/
