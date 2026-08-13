@@ -46,6 +46,26 @@ Six moves, applied automatically:
 
 Plus a smoothing pass between waves, so independently-improved parts still feel like one thing.
 
+## Cost control
+
+*An addition of this packaging, not part of Matt's original method.*
+
+A loop that fans out multiplies calls. Eight pieces, four rounds, one builder and one critic each, is sixty-four agent calls before the smoothing pass. If every one of them inherits the session's frontier model at maximum reasoning, most of the bill is spent on calls where nothing was being decided. Renaming a variable does not need the model that designed the architecture.
+
+So the skill routes every spawn itself, before it makes it:
+
+- **Four tiers.** T0 is a command with no model at all, which is the cheapest worker available and the right one for anything a test or a measurement can answer. T1 is a small fast model for mechanical edits, retrieval and bookkeeping. T2 is a mid model for ordinary building. T3 is the frontier at high effort for the lead, for novel or visual work, and for judgment.
+- **Three questions per spawn.** Is success checkable by a command? Is the target state already fully specified? Or does closing the gap require deciding what good looks like? The answer picks the tier.
+- **Two dials, not one.** Reasoning effort is usually the bigger multiplier, and the one left at maximum by accident. Losing on a reasoning-shaped gap raises effort; losing on a taste-shaped gap raises the model. Effort does not buy taste.
+- **Escalation on evidence.** Builders start a tier below instinct and move up only after repeated losses on the same gap, never on a hunch, and drop back down once a piece is only being polished.
+- **A budget with a reserve.** Roughly a quarter is held for critics and never spent on more building rounds.
+
+Two rules override every saving. **Judgment is never routed to the cheapest tier**, because a critic that approves early turns the run back into a first draft, which is the one thing this method exists to prevent. And **a piece that is about taste or novelty starts high**, because a cheap builder losing four rounds costs more than an expensive one winning in the first, and burns four critic calls doing it.
+
+Model names are never hardcoded. The skill enumerates what your harness actually exposes at run start, maps it into the four tiers by positioning, price and whether the model has a reasoning dial, and records the table in the progress file. It works the same whether you are on Anthropic, OpenAI, Gemini, Grok, DeepSeek, open-weight models, a router such as OpenRouter, or a mix. Where the harness has no per-agent model selection, it routes with the effort dial and separate sessions instead.
+
+Details, per-role table and per-harness wiring: [`references/model-routing.md`](gauntlet-loop/references/model-routing.md).
+
 ## Install
 
 The skill is a plain folder with a `SKILL.md` inside, which is the open format most coding agents now read. Installing it means putting that folder where your agent looks for skills.
@@ -199,6 +219,8 @@ You do not need to, but these all work:
 
 - **Name the bar yourself**: "the bar is stripe.com, linear.app and vercel.com" and it will use exactly those.
 - **Raise the bar mid-run**: stop it, say "that bar was too low, use X instead", and start again.
+- **Give it a budget**: "keep this under $20" or "stay under 5M tokens". A stated budget is honored exactly and becomes the stopping condition.
+- **Pin or ban a model**: "never use anything but the local model for edits", "critics run on GPT". It routes the rest around your constraint.
 - **Ask for checkpoints**: "check in with me between waves" overrides the autonomous default.
 - **Turn it off** for a piece of work: "no gauntlet loop, just a quick draft".
 
@@ -224,7 +246,8 @@ gauntlet-loop/
 │   ├── origin.md                   the method's source, and the original prompt
 │   ├── harness-setup.md            Claude Code, Cursor, Copilot, Codex, plain chat
 │   ├── quality-bars.md             how to pick the bar, across ten domains
-│   └── critic-protocol.md          what the critic sees, verdict format, calibration
+│   ├── critic-protocol.md          what the critic sees, verdict format, calibration
+│   └── model-routing.md            tiers, per-role routing, escalation, budget
 └── assets/
     └── delegation-templates.md     briefs the agent uses to spawn builders and critics
 ```
@@ -235,6 +258,7 @@ gauntlet-loop/
 
 - **A bar cleared on round one was too low.** The bar does not need to be reachable. Claude of Duty never beat Call of Duty, and that was the point.
 - **Cheap models make bad critics.** A weak critic approves early, which defeats the whole method. If the budget is tight, save on builder rounds, not on judgment.
+- **The expensive mistake is rarely the expensive model.** It is the cheap builder that loses four rounds on a piece that needed taste, and the four critic calls it burned along the way.
 - **This costs real compute.** It is the wrong tool for lookups, small fixes, and anything where speed beats quality. The skill knows this and stays out of the way for simple requests.
 - **Skipping the smoothing pass on large artifacts** gives you parts that are individually good and collectively uneven.
 - **The last unclosed gap is the most useful line of the output.** It is the handoff for whoever picks the work up next, including you tomorrow.

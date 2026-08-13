@@ -6,6 +6,8 @@ The critic is the mechanism that keeps the run from ending early. A soft critic 
 
 The builder never grades its own work. Not even "just to save a round". It knows every decision it made, which makes it excellent at justifying the result. Independent judgment requires clean context.
 
+The same applies to cost. The critic is the one seat in the run that never gets routed down to a cheap model, because a critic that approves early turns the whole loop back into a first draft. Where the verdict is a measurement rather than a judgment, run the command instead: a number does not need a reasoning model to read it. See `model-routing.md`.
+
 ## What the critic gets
 
 | Gets | Does not get |
